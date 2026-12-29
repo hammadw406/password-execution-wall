@@ -29,7 +29,7 @@ browser dashboard ──HTTP + SSE──► server.py (laptop bridge) ──SSH�
         ▲                                                                       │
         └──────────────── live progress + recovered word ◄──────────────────────┘
 ```
-- `demo/dashboard.html` — the full-screen UI (embedded 500-point chart, no build step).
+- `demo/index.html` — the full-screen UI (embedded 500-point chart, no build step).
 - `demo/server.py` — stdlib HTTP + Server-Sent-Events bridge; a `mock` mode runs with no GPU.
 - `demo/crack_remote.sh` — runs on the GPU box; brute-forces an MD5 with hashcat.
 

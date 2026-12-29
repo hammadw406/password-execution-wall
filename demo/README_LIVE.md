@@ -5,7 +5,7 @@ scrambled to an MD5 hash; a GPU backend recovers the exact same word and drops i
 length-vs-cracking-time chart.
 
 ## Files (this `demo/` folder)
-- `dashboard.html` — the full-screen UI (embedded 500-point chart, no build step).
+- `index.html` — the full-screen UI (embedded 500-point chart, no build step).
 - `server.py` — laptop bridge: serves the dashboard and streams live progress over SSE.
 - `crack_remote.sh` — runs on the GPU box; brute-forces the MD5 with hashcat.
 - `config.example.json` — copy to `config.json` and set your own `target`.
@@ -45,7 +45,7 @@ length capped at 8, cracks land at roughly len 6 ≈ 0.8 s, len 7 ≈ 1.5 s, len
 
 ## Offline / mock mode
 Set `"mode": "mock"` in `config.json` to drive the whole dashboard from the formula with
-**no GPU**. Or open `dashboard.html` directly (file://) for the same simulated fallback.
+**no GPU**. Or open `index.html` directly (file://) for the same simulated fallback.
 Keep a screen-recording of a good live run as a final backup.
 
 ## Safety

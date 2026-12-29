@@ -118,8 +118,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path in ("/","/dashboard.html"):
-            self._send(200, open(os.path.join(HERE,"dashboard.html"),"rb").read(), "text/html; charset=utf-8"); return
+        if u.path in ("/","/index.html","/dashboard.html"):
+            self._send(200, open(os.path.join(HERE,"index.html"),"rb").read(), "text/html; charset=utf-8"); return
         if u.path == "/config":
             self._send(200, json.dumps({"mode":CFG["mode"],"rate":CFG["rate"]}).encode(), "application/json"); return
         if u.path == "/run":
