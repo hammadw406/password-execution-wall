@@ -124,8 +124,8 @@ svg#chart{width:100%;flex:1;min-height:0}
     <defs><linearGradient id="mg" x1="8" y1="28" x2="28" y2="9" gradientUnits="userSpaceOnUse"><stop stop-color="#f5610a"/><stop offset="1" stop-color="#1c6fd6"/></linearGradient></defs>
    </svg>
    <div>
-    <h1>Watch a weak password fall</h1>
-    <p>Type a made-up word. It turns into a hash, then the engine guesses its way back — one combination at a time.</p>
+    <h1>Watch a password get cracked</h1>
+    <p>Type a made-up word. The engine turns it into a hash, then guesses it back.</p>
    </div>
   </div>
   <div class="meta">
@@ -137,12 +137,11 @@ svg#chart{width:100%;flex:1;min-height:0}
  <div class="main">
   <div class="col left">
    <div class="card input">
-    <label for="pw">Your word</label>
     <div class="inrow">
-     <input id="pw" class="pw" type="password" placeholder="make-believe only — nobody sees it" autocomplete="off" spellcheck="false">
-     <button id="run" class="run">Run the engine</button>
+     <input id="pw" class="pw" type="password" placeholder="type a make-believe word…" autocomplete="off" spellcheck="false">
+     <button id="run" class="run">Crack it</button>
     </div>
-    <div class="hint">Use a <b>made-up</b> word — letters and numbers, up to 8. Only its hash reaches the engine. Try a <b>short</b> one, then a <b>longer</b> one, and watch the time climb.</div>
+    <div class="hint">Letters and numbers, up to 8. Nobody sees it — only the hash is sent. Try a <b>short</b> word, then a <b>longer</b> one.</div>
    </div>
 
    <div class="console" id="console">
@@ -170,8 +169,8 @@ svg#chart{width:100%;flex:1;min-height:0}
 
   <div class="col">
    <div class="card chart">
-    <h3>Every word lands on the same line</h3>
-    <div class="csub">500 real passwords, plus every word you crack. Each extra character multiplies the time — so the points climb a straight line on a log scale.</div>
+    <h3>Longer words climb the line</h3>
+    <div class="csub">500 real passwords. Each word you crack drops in live — watch it climb as length grows.</div>
     <svg id="chart" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
    </div>
   </div>
@@ -254,29 +253,41 @@ function ramp(frac){frac=Math.max(0,Math.min(1,frac));const ho=[245,97,10],co=[2
  const r=Math.round(ho[0]+(co[0]-ho[0])*frac),g=Math.round(ho[1]+(co[1]-ho[1])*frac),b=Math.round(ho[2]+(co[2]-ho[2])*frac);
  return 'rgb('+r+','+g+','+b+')';}
 let live=[];
-function chart(){let s='';
+function backdrop(){let s='';
  for(let gy=YMIN;gy<=YMAX;gy+=2){s+=`<line x1="${sx(XMIN)}" y1="${sy(gy)}" x2="${sx(XMAX)}" y2="${sy(gy)}" stroke="#dfe4ec"/>`;
   s+=`<text x="${sx(XMIN)-10}" y="${sy(gy)+4}" fill="#9aa2b0" font-size="12" text-anchor="end" font-family="Segoe UI,sans-serif">${gy}</text>`;}
  for(let gx=4;gx<=16;gx+=2)s+=`<text x="${sx(gx)}" y="${H-PADB+22}" fill="#9aa2b0" font-size="12" text-anchor="middle" font-family="Segoe UI,sans-serif">${gx}</text>`;
  s+=`<text x="${W/2}" y="${H-8}" fill="#5b626e" font-size="13" text-anchor="middle" font-family="Segoe UI,sans-serif">password length (characters)</text>`;
  s+=`<text x="16" y="${H/2}" fill="#5b626e" font-size="13" text-anchor="middle" font-family="Segoe UI,sans-serif" transform="rotate(-90 16 ${H/2})">log₁₀ crack time (seconds)</text>`;
  for(const [L,y] of DATA){const jx=L+(Math.random()-0.5)*0.5;const f=(y-YMIN)/(YMAX-YMIN);
-  s+=`<circle cx="${sx(jx).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.7" fill="${ramp(f)}" opacity="0.55"/>`;}
- s+=`<line x1="${sx(4)}" y1="${sy(SLOPE*4+INT)}" x2="${sx(16)}" y2="${sy(SLOPE*16+INT)}" stroke="#2b2f3a" stroke-width="2.4" stroke-dasharray="1 0"/>`;
+  s+=`<circle cx="${sx(jx).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.7" fill="${ramp(f)}" opacity="0.5"/>`;}
+ s+=`<line x1="${sx(4)}" y1="${sy(SLOPE*4+INT)}" x2="${sx(16)}" y2="${sy(SLOPE*16+INT)}" stroke="#2b2f3a" stroke-width="2.4"/>`;
  s+=`<text x="${sx(10.4)}" y="${sy(SLOPE*11.3+INT)-10}" fill="#2b2f3a" font-size="12" font-family="Segoe UI,sans-serif">length predicts the time</text>`;
- for(const p of live){const f=(p.y-YMIN)/(YMAX-YMIN);const col=ramp(f);
-  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="8.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>`;
-  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="8.5" fill="none" stroke="${col}" stroke-width="2"><animate attributeName="r" from="8.5" to="22" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" from=".8" to="0" dur="1.3s" repeatCount="indefinite"/></circle>`;}
+ s+='<g id="livelayer"></g>';
  $('chart').innerHTML=s;}
-chart();
+function ringSVG(X,Y,col){return `<circle cx="${X}" cy="${Y}" r="8.5" fill="none" stroke="${col}" stroke-width="2"><animate attributeName="r" from="8.5" to="22" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" from=".8" to="0" dur="1.3s" repeatCount="indefinite"/></circle>`;}
+function liveSVG(tracer,rings,wallX){let s='';
+ for(const p of live){const col=ramp((p.y-YMIN)/(YMAX-YMIN));const X=sx(p.x).toFixed(1),Y=sy(p.y).toFixed(1);
+  s+=`<circle cx="${X}" cy="${Y}" r="8.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>`;
+  if(rings)s+=ringSVG(X,Y,col);}
+ if(wallX!=null){const X=sx(Math.min(wallX,16)).toFixed(1);
+  s+=`<line x1="${X}" y1="${sy(YMAX).toFixed(1)}" x2="${X}" y2="${sy(YMIN).toFixed(1)}" stroke="#1c6fd6" stroke-width="2.5" stroke-dasharray="5 4" opacity=".85"/>`;
+  s+=`<circle cx="${X}" cy="${sy(YMAX).toFixed(1)}" r="6" fill="#1c6fd6" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<text x="${(+X+9)}" y="${(sy(YMAX)+4).toFixed(1)}" fill="#1c6fd6" font-size="12" font-family="Segoe UI,sans-serif">never lands — off the chart</text>`;}
+ if(tracer){const col=ramp((tracer.y-YMIN)/(YMAX-YMIN));const X=sx(tracer.x).toFixed(1);
+  s+=`<line x1="${X}" y1="${sy(YMIN).toFixed(1)}" x2="${X}" y2="${sy(tracer.y).toFixed(1)}" stroke="${col}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/>`;
+  s+=`<circle cx="${X}" cy="${sy(tracer.y).toFixed(1)}" r="7" fill="${col}" stroke="#fff" stroke-width="1.6"/>`;}
+ const ll=document.getElementById('livelayer');if(ll)ll.innerHTML=s;}
+backdrop();
 
 // ---- run engine ----
-let busy=false,lastWord='',t0=0,raf=0,predLocal=1,curRate=RATE,curCombos=1;
+let busy=false,lastWord='',t0=0,raf=0,predLocal=1,curRate=RATE,curCombos=1,curLen=0,curPredY=0;
 function startClock(pred){predLocal=Math.max(pred,1e-4);t0=performance.now();cancelAnimationFrame(raf);
- (function loop(){const real=(performance.now()-t0)/1000,el=Math.min(real,predLocal);
+ (function loop(){const real=(performance.now()-t0)/1000,el=Math.min(real,predLocal),frac=Math.min(real/predLocal,1);
   $('elapsed').textContent=fmtT(el);
   $('tried').textContent=sci(Math.min(real*curRate,curCombos));
-  $('barfill').style.width=Math.min(100,el/predLocal*100).toFixed(1)+'%';
+  $('barfill').style.width=(frac*100).toFixed(1)+'%';
+  if(curLen)liveSVG({x:curLen,y:YMIN+(curPredY-YMIN)*frac},false);
   raf=requestAnimationFrame(loop);})();}
 function stopClock(sec){cancelAnimationFrame(raf);$('barfill').style.width='100%';if(sec!=null)$('elapsed').textContent=fmtT(sec);}
 
@@ -291,7 +302,7 @@ function recovered(written,found,L,t){
  $('proof').innerHTML='<span class="pk">you wrote</span> <span class="pw1">'+esc(written)+'</span>'+
   '<span class="eq">=</span><span class="pk">recovered</span> <span class="pw1 hot">'+esc(found||written)+'</span>'+
   '<span class="idn">identical — scramble reversed</span>';
- live.push({x:Math.min(L,16),y:Math.log10(Math.max(t,1e-9))});chart();busy=false;
+ live.push({x:Math.min(L,16),y:Math.log10(Math.max(t,1e-9))});liveSVG(null,true);busy=false;
 }
 function wall(word){
  const L=word.length,combos=Math.pow(CHARSET,L),predT=OVERHEAD+combos/RATE;
@@ -303,7 +314,7 @@ function wall(word){
  c.innerHTML=L+' characters · <b>'+fmtT(predT)+'</b> to exhaust every combination. This one never falls.';
  $('proof').innerHTML='<span class="pk">you wrote</span> <span class="pw1">'+esc(word)+'</span>'+
   '<span class="idn cold">safe — length wins</span>';
- busy=false;
+ liveSVG(null,true,L);busy=false;
 }
 
 let backend=false;
@@ -313,7 +324,7 @@ function trigger(pw){
  $('cracked').style.display='none';$('cracked').className='cracked';
  if(L>8){busy=true;wall(pw);return;}
  busy=true;const combos=Math.pow(CHARSET,L),predT=OVERHEAD+combos/RATE;
- curCombos=combos;curRate=backend?curRate:RATE;
+ curCombos=combos;curRate=backend?curRate:RATE;curLen=L;curPredY=Math.log10(Math.max(predT,1e-9));
  $('cstat').textContent='cracking…';
  showHash(md5(pw));$('keyspace').textContent=sci(combos);
  if(!backend)odo(RATE);
