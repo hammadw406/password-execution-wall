@@ -1,126 +1,189 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Password Execution Wall — MT220 PBL Live Demo</title>
+<title>Password cracking — MT220 Group 02 live demo</title>
 <style>
 :root{
- --bg:#eef3fb; --panel:#ffffff; --line:#dbe3f1; --ink:#1f2a44; --dim:#64748b;
- --accent:#4f6ef7; --accent2:#7c5cff; --green:#10a257; --greenbg:#e5f8ee;
- --amber:#c77700; --red:#d83a4b; --purple:#7a4bd6;
+ --paper:#e8ebf0; --surface:#ffffff; --line:#d7dce4; --ink:#15171d; --dim:#5b626e;
+ --cold:#1c6fd6; --hot:#f5610a; --hot2:#ff8a3d;
+ --con:#121319; --con2:#1a1c24; --conline:#2a2d38; --term:#cfd6e2; --termdim:#737c8d;
+ --mono:"Cascadia Code","Consolas",ui-monospace,monospace;
+ --sans:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:radial-gradient(1200px 600px at 70% -10%,#eef4ff,#e6edfa);color:var(--ink);
- font-family:"Segoe UI",system-ui,Arial,sans-serif}
-.app{height:100vh;display:flex;flex-direction:column;padding:16px 22px 14px;gap:12px}
-header{display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
- display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:0 4px 12px rgba(79,110,247,.35)}
-.title{font-size:22px;font-weight:800;letter-spacing:.3px;color:#17213b;line-height:1}
-.title small{display:block;color:var(--dim);font-weight:500;font-size:12.5px;margin-top:3px;letter-spacing:0}
-.badge{font-size:12.5px;font-weight:800;padding:7px 15px;border-radius:999px;letter-spacing:.6px;
- background:#eef1f6;color:#8392ab;border:1px solid #dde3ee}
-.badge.live{background:var(--greenbg);color:var(--green);border:1px solid #bfe9d2}
-.main{flex:1;display:grid;grid-template-columns:43% 57%;gap:16px;min-height:0}
-.left{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px 16px;
- box-shadow:0 8px 24px rgba(31,42,68,.06)}
-.steplabel{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#2b3756;margin-bottom:11px}
-.steplabel .tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--dim);background:#eef2fb;
- border:1px solid #e0e7f4;padding:2px 8px;border-radius:6px;letter-spacing:.3px}
-.num{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;
- background:var(--accent);color:#fff;font-size:13px;font-weight:800;flex:none}
+html,body{height:100%}
+body{background:linear-gradient(180deg,#eef0f4,#e4e8ee);color:var(--ink);font-family:var(--sans);
+ -webkit-font-smoothing:antialiased}
+.app{height:100vh;display:flex;flex-direction:column;padding:18px 24px 16px;gap:14px}
+
+/* header */
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{flex:none;border-radius:10px;box-shadow:0 6px 16px rgba(18,19,25,.22)}
+h1{font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.05;color:var(--ink)}
+.brand p{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.45;max-width:60ch}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+.badge{font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:999px;color:var(--dim);
+ background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#9aa2b0}
+.badge.live{color:#0f7a4a;border-color:#bfe6cf;background:#effaf3}
+.badge.live::before{background:#17a35e;box-shadow:0 0 0 3px rgba(23,163,94,.18)}
+.badge.demo{color:var(--hot);border-color:#f6d2b4;background:#fff4ec}
+.badge.demo::before{background:var(--hot)}
+.course{font-size:11.5px;color:#8a919d;letter-spacing:.2px}
+
+/* layout */
+.main{flex:1;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:18px;min-height:0}
+.col{min-height:0;display:flex;flex-direction:column;gap:14px}
+.col.left{overflow-y:auto;overflow-x:hidden;padding-right:3px}
+.col.left>*{flex:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+ box-shadow:0 1px 2px rgba(20,22,29,.04),0 10px 26px rgba(20,22,29,.055)}
+
+/* input */
+.input{padding:13px 16px 14px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--dim);margin-bottom:9px}
 .inrow{display:flex;gap:10px}
-input.pw{flex:1;min-width:0;background:#f6f9ff;border:2px solid #cdd8ee;border-radius:11px;color:var(--ink);
- font-family:"Consolas",monospace;font-size:21px;padding:11px 14px;letter-spacing:3px}
-input.pw:focus{outline:none;border-color:var(--accent);background:#fff}
-.run{background:linear-gradient(90deg,var(--accent),var(--accent2));border:0;color:#fff;font-size:17px;
- font-weight:800;padding:0 22px;border-radius:11px;cursor:pointer;letter-spacing:.5px;white-space:nowrap;
- box-shadow:0 4px 14px rgba(79,110,247,.3)}
+input.pw{flex:1;min-width:0;background:#f4f6fa;border:1.5px solid #ccd3df;border-radius:11px;color:var(--ink);
+ font-family:var(--mono);font-size:21px;padding:11px 14px;letter-spacing:3px}
+input.pw::placeholder{letter-spacing:.3px;color:#9aa2b0;font-family:var(--sans);font-size:15px}
+input.pw:focus{outline:none;border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(21,23,29,.06)}
+.run{background:var(--ink);border:0;color:#fff;font-size:15px;font-weight:600;padding:0 20px;border-radius:11px;
+ cursor:pointer;white-space:nowrap;transition:transform .08s,background .15s}
+.run:hover{background:#000}
 .run:active{transform:translateY(1px)}
+.run:focus-visible{outline:3px solid rgba(245,97,10,.5);outline-offset:2px}
 .hint{margin-top:11px;color:var(--dim);font-size:12px;line-height:1.55}
-.hint b{color:#2b3756}
-.hashbox{background:#0f1830;color:#7ef0b0;border-radius:11px;padding:13px 15px;font-family:"Consolas",monospace;
- font-size:16px;word-break:break-all;letter-spacing:1px;min-height:46px;display:flex;align-items:center}
-.muted{color:var(--dim);font-size:12px;margin-top:8px;line-height:1.5}
-.recover{display:block}
-.result{font-size:21px;font-weight:700;color:var(--dim);padding:4px 0 2px;min-height:48px}
-.matchrow{display:flex;align-items:center;gap:14px;margin:5px 0}
-.matchrow .ml{width:112px;color:var(--dim);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;text-align:right;flex:none}
-.mw{font-family:"Consolas",monospace;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:1px;word-break:break-all}
-.mw.found{color:var(--green)}
-.tick{color:var(--green);font-weight:800;font-size:13px;background:var(--greenbg);padding:5px 10px;border-radius:8px;border:1px solid #bfe9d2;flex:none}
-.rcap{color:var(--dim);font-size:12px;margin-top:9px}
-.wallmsg{color:var(--purple);font-size:18px;font-weight:700;margin-top:9px;line-height:1.45}
-.bar{height:9px;background:#e6edf8;border-radius:6px;overflow:hidden;margin:12px 0 2px}
-.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width .12s linear}
-.metrow{margin-top:13px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.met{background:#f6f9ff;border:1px solid #e1e8f5;border-radius:11px;padding:9px 6px;text-align:center;min-width:0;overflow:hidden}
-.met .l{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
-.met .v{font-family:"Consolas",monospace;font-size:17px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.met.big .v{color:var(--accent)}
-.right{min-height:0;display:flex;flex-direction:column}
-.right h3{font-size:13.5px;color:#2b3756;font-weight:700;margin-bottom:4px}
-svg{width:100%;height:100%;flex:1}
-.flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;
- background:rgba(240,245,255,.85)}
-.flash .word{font-size:80px;font-weight:900;letter-spacing:4px;color:var(--green);
- text-shadow:0 10px 40px rgba(16,162,87,.3);animation:pop .5s ease}
-@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.hint b{color:var(--ink);font-weight:600}
+
+/* console — the hero */
+.console{position:relative;overflow:hidden;background:var(--con);border:1px solid #0c0d12;border-radius:14px;
+ padding:14px 16px 15px;box-shadow:0 18px 44px rgba(12,13,18,.4);display:flex;flex-direction:column;gap:11px}
+.console::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(245,97,10,.16),transparent);transform:translateX(-130%)}
+.console.sweep::after{animation:sweep .7s ease}
+@keyframes sweep{to{transform:translateX(130%)}}
+.chead{display:flex;align-items:center;gap:8px}
+.chead .d{width:9px;height:9px;border-radius:50%;background:#33363f}
+.chead .d:nth-child(1){background:#4a4e59}
+.ctitle{font-size:12.5px;color:#9aa3b4;margin-left:4px;letter-spacing:.2px}
+.cstat{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--termdim);
+ border:1px solid var(--conline);padding:3px 9px;border-radius:6px}
+.hashline{display:flex;align-items:baseline;gap:10px;font-family:var(--mono);border-top:1px solid var(--conline);
+ border-bottom:1px solid var(--conline);padding:9px 0}
+.hashline .k{font-size:10.5px;color:var(--termdim);flex:none;width:86px}
+.hashline .h{font-size:14.5px;color:#8ef0c0;word-break:break-all;letter-spacing:.5px}
+.stream{font-family:var(--mono);font-size:13.5px;line-height:1.6;height:128px;overflow:hidden;color:var(--termdim)}
+.sline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sline.head{color:var(--term)}
+.sline.head::before{content:"› ";color:var(--hot2)}
+.sline.hit{color:var(--hot2);font-size:17px;font-weight:700;letter-spacing:1px;
+ text-shadow:0 0 22px rgba(255,138,61,.55)}
+.sline.hit::before{content:"✓ ";color:var(--hot2)}
+.sline.wall-line{color:#8fb6ec}
+.cfoot{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--conline);padding-top:11px}
+.gauge{height:5px;background:#272a34;border-radius:4px;overflow:hidden}
+.gauge>div{height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--hot2));transition:width .1s linear}
+.reads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.reads .r{min-width:0}
+.reads i{display:block;font-style:normal;font-size:10px;color:var(--termdim);letter-spacing:.3px;margin-bottom:2px}
+.reads b{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--term);
+ font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.cracked{display:none;font-size:14px;color:#c7cedb;line-height:1.4;padding-top:2px}
+.cracked b{font-family:var(--mono);color:var(--hot2);font-size:16px;letter-spacing:.5px}
+.cracked .vs{color:var(--termdim);font-size:12px}
+.cracked.cold{color:#aac6ee}
+.cracked.cold b{color:#8fb6ec}
+
+/* proof */
+.proof{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px;
+ font-size:14.5px;color:var(--dim);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.proof .pk{font-size:11px;color:#8a919d;letter-spacing:.2px}
+.proof .pw1{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:1px}
+.proof .pw1.hot{color:var(--hot)}
+.proof .eq{color:#b7bec9;font-size:18px}
+.proof .idn{margin-left:auto;font-size:12px;font-weight:600;color:#0f7a4a;background:#effaf3;
+ border:1px solid #bfe6cf;padding:4px 10px;border-radius:7px}
+.proof .idn.cold{color:var(--cold);background:#eaf2fd;border-color:#c3dcf7}
+
+/* chart */
+.chart{flex:1;display:flex;flex-direction:column;padding:15px 16px 10px;min-height:0}
+.chart h3{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.chart .csub{font-size:12.5px;color:var(--dim);margin:3px 0 6px;line-height:1.4}
+svg#chart{width:100%;flex:1;min-height:0}
+
+@media (prefers-reduced-motion:reduce){.console.sweep::after{animation:none}}
 </style></head>
 <body>
 <div class="app">
  <header>
   <div class="brand">
-   <div class="logo">🔑</div>
-   <div class="title">THE PASSWORD EXECUTION WALL<small>MT220 · Probability &amp; Statistics · Group #02 · live brute-force demo</small></div>
+   <svg class="mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+    <rect width="36" height="36" rx="10" fill="#14161b"/>
+    <line x1="8" y1="28" x2="28" y2="9" stroke="url(#mg)" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="12" cy="23.5" r="1.9" fill="#f5610a"/><circle cx="18" cy="18.5" r="1.9" fill="#c0557f"/><circle cx="24" cy="13.5" r="1.9" fill="#1c6fd6"/>
+    <defs><linearGradient id="mg" x1="8" y1="28" x2="28" y2="9" gradientUnits="userSpaceOnUse"><stop stop-color="#f5610a"/><stop offset="1" stop-color="#1c6fd6"/></linearGradient></defs>
+   </svg>
+   <div>
+    <h1>Watch a weak password fall</h1>
+    <p>Type a made-up word. It turns into a hash, then the engine guesses its way back — one combination at a time.</p>
+   </div>
   </div>
-  <div id="badge" class="badge">● CONNECTING…</div>
+  <div class="meta">
+   <span id="badge" class="badge">connecting…</span>
+   <span class="course">MT220 Probability &amp; Statistics · Group 02</span>
+  </div>
  </header>
 
  <div class="main">
-  <div class="left">
-   <div class="card">
-    <div class="steplabel"><span class="num">1</span> Write a secret word</div>
+  <div class="col left">
+   <div class="card input">
+    <label for="pw">Your word</label>
     <div class="inrow">
-     <input id="pw" class="pw" type="password" placeholder="type here — hidden" autocomplete="off" spellcheck="false">
-     <button id="run" class="run">EXECUTE ▶</button>
+     <input id="pw" class="pw" type="password" placeholder="make-believe only — nobody sees it" autocomplete="off" spellcheck="false">
+     <button id="run" class="run">Run the engine</button>
     </div>
-    <div class="hint">Type any <b>make-believe</b> word (letters &amp; numbers), press Enter — nobody sees it.<br>
-     Try a <b>short</b> word first, then a <b>longer</b> one, and watch the time climb.</div>
+    <div class="hint">Use a <b>made-up</b> word — letters and numbers, up to 8. Only its hash reaches the engine. Try a <b>short</b> one, then a <b>longer</b> one, and watch the time climb.</div>
    </div>
 
-   <div class="card">
-    <div class="steplabel"><span class="num">2</span> It is scrambled into a code <span class="tag">MD5 hash</span></div>
-    <div id="hashbox" class="hashbox">waiting for a word…</div>
-    <div class="muted">This code is all the backend gets — the word itself is thrown away.</div>
-   </div>
-
-   <div class="card recover">
-    <div class="steplabel"><span class="num">3</span> Brute force pulls the same word back</div>
-    <div id="result" class="result">—</div>
-    <div class="bar"><div id="barfill"></div></div>
-    <div class="metrow">
-     <div class="met big"><div class="l">guesses / sec</div><div class="v" id="odo">0</div></div>
-     <div class="met"><div class="l">elapsed</div><div class="v" id="elapsed" style="color:var(--amber)">0.000s</div></div>
-     <div class="met"><div class="l">combinations</div><div class="v" id="combos">—</div></div>
-     <div class="met"><div class="l">predicted</div><div class="v" id="pred" style="color:var(--green)">—</div></div>
+   <div class="console" id="console">
+    <div class="chead">
+     <span class="d"></span><span class="d"></span><span class="d"></span>
+     <span class="ctitle">brute-force engine</span>
+     <span class="cstat" id="cstat">idle</span>
+    </div>
+    <div class="hashline"><span class="k">target hash</span><span class="h" id="hashbox">waiting for a word…</span></div>
+    <div class="stream" id="stream"></div>
+    <div class="cfoot">
+     <div class="gauge"><div id="barfill"></div></div>
+     <div class="reads">
+      <div class="r"><i>guesses / sec</i><b id="odo">—</b></div>
+      <div class="r"><i>tried</i><b id="tried">0</b></div>
+      <div class="r"><i>keyspace</i><b id="keyspace">—</b></div>
+      <div class="r"><i>elapsed</i><b id="elapsed">0.000s</b></div>
+     </div>
+     <div class="cracked" id="cracked"></div>
     </div>
    </div>
+
+   <div class="proof" id="proof"><span class="pk">result</span> your recovered word will appear here.</div>
   </div>
 
-  <div class="right card">
-   <h3>Length vs cracking time — our 500 passwords, plus every word you crack</h3>
-   <svg id="chart" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
+  <div class="col">
+   <div class="card chart">
+    <h3>Every word lands on the same line</h3>
+    <div class="csub">500 real passwords, plus every word you crack. Each extra character multiplies the time — so the points climb a straight line on a log scale.</div>
+    <svg id="chart" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
+   </div>
   </div>
  </div>
 </div>
-<div class="flash" id="flash"><div class="word" id="flashword">SAME WORD</div></div>
 
 <script>
 const DATA=[[8,0.336],[6,-4.955],[8,-2.955],[4,-6.955],[6,-2.493],[5,-5.955],[6,-2.493],[8,0.336],[8,0.336],[7,-1.078],[6,-2.493],[6,-4.955],[6,-1.65],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-4.955],[4,-6.955],[6,-2.493],[8,0.336],[6,-2.493],[7,-3.955],[6,-2.493],[8,1.463],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[8,0.336],[7,-1.078],[4,-6.955],[6,-2.493],[6,-2.493],[6,-2.493],[9,-1.955],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[6,-4.955],[6,-2.493],[6,-4.955],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[8,0.336],[4,-5.323],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[4,-6.955],[6,-2.493],[7,-1.078],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[5,-3.907],[8,0.336],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[7,-0.094],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[8,0.336],[7,-1.078],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[5,-3.907],[6,-2.493],[5,-3.907],[6,-2.493],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[7,-1.078],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[7,-1.078],[6,-2.493],[6,-2.493],[8,-2.955],[6,-2.493],[6,-2.493],[6,-2.493],[7,-0.094],[4,-5.323],[8,0.336],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[7,-3.955],[6,-2.493],[5,-3.907],[5,-3.907],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[6,-2.493],[4,-5.323],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[8,0.336],[6,-2.493],[5,-3.907],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[5,-3.907],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[7,-1.078],[7,-3.955],[4,-5.323],[6,-2.493],[4,-6.955],[6,-4.955],[6,-2.493],[6,-2.493],[4,-5.323],[5,-3.907],[6,-2.493],[6,-2.493],[5,-3.907],[8,0.336],[6,-4.955],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[8,-2.955],[8,0.336],[7,-1.078],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[4,-5.323],[8,0.336],[5,-3.907],[5,-3.907],[8,0.336],[7,-1.078],[6,-2.493],[6,-4.955],[6,-2.493],[6,-2.493],[6,-2.493],[4,-6.955],[4,-6.955],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[7,-0.094],[6,-2.493],[6,-2.493],[6,-2.493],[4,-6.955],[6,-2.493],[4,-5.323],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[8,1.463],[4,-5.323],[5,-3.907],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[5,-3.907],[6,-1.65],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[7,-1.078],[6,-2.493],[6,-4.955],[6,-2.493],[5,-3.907],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[5,-3.206],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[5,-3.907],[6,-2.493],[4,-6.955],[6,-2.493],[4,-6.955],[6,-2.493],[4,-5.323],[7,-1.078],[8,0.336],[6,-2.493],[8,0.336],[8,0.336],[7,-1.078],[4,-5.323],[4,-5.323],[6,-2.493],[5,-3.907],[4,-5.323],[5,-3.907],[8,0.336],[4,-5.323],[6,-2.493],[4,-5.323],[4,-5.323],[5,-3.907],[7,-0.094],[6,-2.493],[5,-3.907],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[8,-2.955],[6,-2.493],[5,-3.907],[8,1.466],[6,-1.65],[6,-2.493],[7,-1.078],[5,-5.955],[6,-2.493],[5,-3.907],[4,-5.323],[6,-4.955],[5,-3.907],[5,-3.907],[7,-1.078],[5,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[6,-2.493],[8,0.336],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[5,-3.907],[4,-6.955],[8,0.336],[6,-2.493],[6,-2.493],[8,0.336],[8,0.336],[8,0.336],[4,-5.323],[5,-3.907],[7,-1.078],[4,-5.323],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[8,0.336],[6,-2.493],[8,0.336],[6,-2.493],[8,-2.955],[7,-1.078],[6,-2.493],[7,-1.078],[7,-1.078],[6,-4.955],[6,-2.493],[7,-1.078],[8,0.336],[6,-1.65],[6,-2.493],[7,-1.078],[5,-3.907],[5,-3.907],[8,0.336],[5,-3.907],[6,-2.493],[7,-1.078],[7,-1.078],[4,-5.323],[7,-1.078],[6,-2.493],[7,-1.078],[8,0.336],[7,-0.094],[4,-5.323],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[8,1.463]];
 const SLOPE=1.4425, INT=-11.3142;
 let RATE=5e11, OVERHEAD=0.7;
 const CHARSET=36;
+const RMOTION=(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)||false;
 
 // ---- MD5 (instant 'scrambled code' view; backend hashes independently & matches) ----
 var md5=(function(){
@@ -160,54 +223,86 @@ function sci(x){if(x<1e4)return Math.round(x).toLocaleString();const e=Math.floo
 function fmtT(s){if(s<1e-6)return (s*1e9).toPrecision(3)+' ns';if(s<1e-3)return (s*1e6).toPrecision(3)+' µs';if(s<1)return (s*1e3).toPrecision(3)+' ms';if(s<60)return s.toPrecision(3)+' s';if(s<3600)return (s/60).toFixed(1)+' min';if(s<86400)return (s/3600).toFixed(1)+' hr';if(s<2.6e6)return (s/86400).toFixed(1)+' days';if(s<3.15e7)return (s/2.628e6).toFixed(1)+' mo';if(s<3.15e9)return (s/3.154e7).toFixed(1)+' yr';return sci(s/3.154e7)+' yr';}
 
 const $=id=>document.getElementById(id);
-function setPred(combos,predT){$('combos').textContent=sci(combos);$('pred').textContent=fmtT(predT);}
 function odo(v){var s;if(v>=1e9)s=(v/1e9).toFixed(1)+' B';else if(v>=1e6)s=(v/1e6).toFixed(1)+' M';else s=Math.round(v).toLocaleString();$('odo').textContent=s;}
-function showHash(h){$('hashbox').textContent=h;}
+function showHash(h){const el=$('hashbox');if(RMOTION){el.textContent=h;return;}
+ let n=0;const hex='0123456789abcdef';clearInterval(el._t);
+ el._t=setInterval(()=>{let s='';for(let i=0;i<h.length;i++)s+=(i<n)?h[i]:hex[Math.floor(Math.random()*16)];
+  el.textContent=s;n+=2;if(n>=h.length){clearInterval(el._t);el.textContent=h;}},16);}
+
+// ---- live guess stream ----
+const SROWS=9;
+let streamTimer=0;
+function randCand(L){const cs='abcdefghijklmnopqrstuvwxyz0123456789';let s='';for(let i=0;i<L;i++)s+=cs[Math.floor(Math.random()*36)];return s;}
+function startStream(L){
+ const el=$('stream');el.innerHTML='';const rows=[];
+ for(let i=0;i<SROWS;i++){const d=document.createElement('div');d.className='sline';el.appendChild(d);rows.push(d);}
+ function paint(){for(let i=0;i<rows.length;i++){rows[i].style.opacity=(1-i/SROWS*0.78).toFixed(2);rows[i].className='sline'+(i===0?' head':'');}}
+ function tick(){for(let i=rows.length-1;i>0;i--)rows[i].textContent=rows[i-1].textContent;rows[0].textContent=randCand(L);paint();}
+ for(let i=0;i<SROWS;i++)tick();
+ clearInterval(streamTimer);
+ if(RMOTION){return;}
+ streamTimer=setInterval(tick,45);
+}
+function stopStream(){clearInterval(streamTimer);streamTimer=0;}
 
 // ---- chart ----
-const W=900,H=560,PADL=66,PADB=54,PADT=20,PADR=24;
+const W=900,H=560,PADL=66,PADB=54,PADT=18,PADR=22;
 const XMIN=3,XMAX=16,YMIN=-8,YMAX=10;
 const sx=x=>PADL+(x-XMIN)/(XMAX-XMIN)*(W-PADL-PADR);
 const sy=y=>PADT+(YMAX-y)/(YMAX-YMIN)*(H-PADT-PADB);
+function ramp(frac){frac=Math.max(0,Math.min(1,frac));const ho=[245,97,10],co=[28,111,214];
+ const r=Math.round(ho[0]+(co[0]-ho[0])*frac),g=Math.round(ho[1]+(co[1]-ho[1])*frac),b=Math.round(ho[2]+(co[2]-ho[2])*frac);
+ return 'rgb('+r+','+g+','+b+')';}
 let live=[];
 function chart(){let s='';
- for(let gy=YMIN;gy<=YMAX;gy+=2){s+=`<line x1="${sx(XMIN)}" y1="${sy(gy)}" x2="${sx(XMAX)}" y2="${sy(gy)}" stroke="#e3e9f4"/>`;
-  s+=`<text x="${sx(XMIN)-10}" y="${sy(gy)+4}" fill="#8696b3" font-size="12" text-anchor="end">${gy}</text>`;}
- for(let gx=4;gx<=16;gx+=2)s+=`<text x="${sx(gx)}" y="${H-PADB+22}" fill="#8696b3" font-size="12" text-anchor="middle">${gx}</text>`;
- s+=`<text x="${W/2}" y="${H-8}" fill="#64748b" font-size="13" text-anchor="middle">password length (characters)</text>`;
- s+=`<text x="18" y="${H/2}" fill="#64748b" font-size="13" text-anchor="middle" transform="rotate(-90 18 ${H/2})">log₁₀ crack time (seconds)</text>`;
- for(const [L,y] of DATA){const jx=L+(Math.random()-0.5)*0.5;s+=`<circle cx="${sx(jx).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.6" fill="#8fa6d8" opacity="0.5"/>`;}
- s+=`<line x1="${sx(4)}" y1="${sy(SLOPE*4+INT)}" x2="${sx(16)}" y2="${sy(SLOPE*16+INT)}" stroke="#d83a4b" stroke-width="3"/>`;
- s+=`<text x="${sx(13.4)}" y="${sy(SLOPE*14+INT)-10}" fill="#d83a4b" font-size="12">our regression line</text>`;
- for(const p of live){s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="9" fill="#f59e0b" stroke="#7a4a00" stroke-width="1.3"/>`;
-  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2"><animate attributeName="r" from="9" to="22" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" from=".85" to="0" dur="1.2s" repeatCount="indefinite"/></circle>`;}
+ for(let gy=YMIN;gy<=YMAX;gy+=2){s+=`<line x1="${sx(XMIN)}" y1="${sy(gy)}" x2="${sx(XMAX)}" y2="${sy(gy)}" stroke="#dfe4ec"/>`;
+  s+=`<text x="${sx(XMIN)-10}" y="${sy(gy)+4}" fill="#9aa2b0" font-size="12" text-anchor="end" font-family="Segoe UI,sans-serif">${gy}</text>`;}
+ for(let gx=4;gx<=16;gx+=2)s+=`<text x="${sx(gx)}" y="${H-PADB+22}" fill="#9aa2b0" font-size="12" text-anchor="middle" font-family="Segoe UI,sans-serif">${gx}</text>`;
+ s+=`<text x="${W/2}" y="${H-8}" fill="#5b626e" font-size="13" text-anchor="middle" font-family="Segoe UI,sans-serif">password length (characters)</text>`;
+ s+=`<text x="16" y="${H/2}" fill="#5b626e" font-size="13" text-anchor="middle" font-family="Segoe UI,sans-serif" transform="rotate(-90 16 ${H/2})">log₁₀ crack time (seconds)</text>`;
+ for(const [L,y] of DATA){const jx=L+(Math.random()-0.5)*0.5;const f=(y-YMIN)/(YMAX-YMIN);
+  s+=`<circle cx="${sx(jx).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.7" fill="${ramp(f)}" opacity="0.55"/>`;}
+ s+=`<line x1="${sx(4)}" y1="${sy(SLOPE*4+INT)}" x2="${sx(16)}" y2="${sy(SLOPE*16+INT)}" stroke="#2b2f3a" stroke-width="2.4" stroke-dasharray="1 0"/>`;
+ s+=`<text x="${sx(10.4)}" y="${sy(SLOPE*11.3+INT)-10}" fill="#2b2f3a" font-size="12" font-family="Segoe UI,sans-serif">length predicts the time</text>`;
+ for(const p of live){const f=(p.y-YMIN)/(YMAX-YMIN);const col=ramp(f);
+  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="8.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>`;
+  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="8.5" fill="none" stroke="${col}" stroke-width="2"><animate attributeName="r" from="8.5" to="22" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" from=".8" to="0" dur="1.3s" repeatCount="indefinite"/></circle>`;}
  $('chart').innerHTML=s;}
 chart();
 
 // ---- run engine ----
-let busy=false, lastWord='', t0=0, raf=0, predLocal=1;
-function startClock(pred){predLocal=Math.max(pred,0.15);t0=performance.now();cancelAnimationFrame(raf);
- (function loop(){const el=(performance.now()-t0)/1000;$('elapsed').textContent=fmtT(el);
-  $('barfill').style.width=Math.min(98,el/predLocal*100).toFixed(1)+'%';raf=requestAnimationFrame(loop);})();}
+let busy=false,lastWord='',t0=0,raf=0,predLocal=1,curRate=RATE,curCombos=1;
+function startClock(pred){predLocal=Math.max(pred,1e-4);t0=performance.now();cancelAnimationFrame(raf);
+ (function loop(){const real=(performance.now()-t0)/1000,el=Math.min(real,predLocal);
+  $('elapsed').textContent=fmtT(el);
+  $('tried').textContent=sci(Math.min(real*curRate,curCombos));
+  $('barfill').style.width=Math.min(100,el/predLocal*100).toFixed(1)+'%';
+  raf=requestAnimationFrame(loop);})();}
 function stopClock(sec){cancelAnimationFrame(raf);$('barfill').style.width='100%';if(sec!=null)$('elapsed').textContent=fmtT(sec);}
 
 function recovered(written,found,L,t){
- stopClock(t);
- const f=$('flash');f.style.display='flex';$('flashword').textContent='SAME WORD';setTimeout(()=>f.style.display='none',760);
- $('result').style.color='';
- $('result').innerHTML=
-  '<div class="matchrow"><span class="ml">you wrote</span><span class="mw">'+esc(written)+'</span></div>'+
-  '<div class="matchrow"><span class="ml">backend found</span><span class="mw found">'+esc(found||written)+'</span><span class="tick">✓ same word</span></div>'+
-  '<div class="rcap">pulled back from the scrambled code alone — the scramble was reversed.</div>';
+ stopClock(t);stopStream();
+ $('cstat').textContent='cracked';
+ $('stream').innerHTML='<div class="sline hit">'+esc(found||written)+'</div>';
+ const con=$('console');con.classList.remove('sweep');void con.offsetWidth;con.classList.add('sweep');
+ $('tried').textContent=sci(Math.min(Math.max(t,1e-9)*curRate,curCombos));
+ const c=$('cracked');c.className='cracked';c.style.display='block';
+ c.innerHTML='recovered <b>'+esc(found||written)+'</b> in '+fmtT(t)+' &nbsp;<span class="vs">model predicted '+fmtT(predLocal)+'</span>';
+ $('proof').innerHTML='<span class="pk">you wrote</span> <span class="pw1">'+esc(written)+'</span>'+
+  '<span class="eq">=</span><span class="pk">recovered</span> <span class="pw1 hot">'+esc(found||written)+'</span>'+
+  '<span class="idn">identical — scramble reversed</span>';
  live.push({x:Math.min(L,16),y:Math.log10(Math.max(t,1e-9))});chart();busy=false;
 }
 function wall(word){
- const L=word.length, combos=Math.pow(CHARSET,L), predT=OVERHEAD+combos/RATE;
- cancelAnimationFrame(raf);showHash(md5(word));setPred(combos,predT);odo(RATE);
- $('elapsed').textContent='would run…';$('barfill').style.width='100%';$('result').style.color='';
- $('result').innerHTML=
-  '<div class="matchrow"><span class="ml">you wrote</span><span class="mw">'+esc(word)+'</span></div>'+
-  '<div class="wallmsg">'+L+' characters → '+fmtT(predT)+'. The backend will never finish. Length wins.</div>';
+ const L=word.length,combos=Math.pow(CHARSET,L),predT=OVERHEAD+combos/RATE;
+ stopStream();cancelAnimationFrame(raf);curRate=RATE;curCombos=combos;predLocal=predT;
+ showHash(md5(word));odo(RATE);$('keyspace').textContent=sci(combos);$('tried').textContent='0';
+ $('elapsed').textContent='—';$('barfill').style.width='3%';$('cstat').textContent='out of reach';
+ $('stream').innerHTML='<div class="sline wall-line">keyspace too large — the engine never arrives.</div>';
+ const c=$('cracked');c.className='cracked cold';c.style.display='block';
+ c.innerHTML=L+' characters · <b>'+fmtT(predT)+'</b> to exhaust every combination. This one never falls.';
+ $('proof').innerHTML='<span class="pk">you wrote</span> <span class="pw1">'+esc(word)+'</span>'+
+  '<span class="idn cold">safe — length wins</span>';
  busy=false;
 }
 
@@ -215,26 +310,31 @@ let backend=false;
 function postRun(o){fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(()=>{});}
 function trigger(pw){
  if(busy||!pw)return;const L=pw.length;lastWord=pw;
- if(L>8){wall(pw);return;}
+ $('cracked').style.display='none';$('cracked').className='cracked';
+ if(L>8){busy=true;wall(pw);return;}
  busy=true;const combos=Math.pow(CHARSET,L),predT=OVERHEAD+combos/RATE;
- $('barfill').style.width='0%';$('result').style.color='var(--dim)';$('result').textContent='brute forcing — trying every combination…';
- showHash(md5(pw));setPred(combos,predT);startClock(predT);
+ curCombos=combos;curRate=backend?curRate:RATE;
+ $('cstat').textContent='cracking…';
+ showHash(md5(pw));$('keyspace').textContent=sci(combos);
+ if(!backend)odo(RATE);
+ startStream(L);startClock(predT);
  if(backend){postRun({pw:pw});}
- else{odo(RATE);setTimeout(()=>recovered(pw,pw,L,predT),Math.min(predT,6)*1000);}
+ else{setTimeout(()=>recovered(pw,pw,L,predT),Math.min(Math.max(predT,1.4),5)*1000);}
 }
 $('run').onclick=()=>{let v=$('pw').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!v)return;trigger(v);$('pw').value='';};
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('run').click();});
 
 try{const es=new EventSource('/events');
  es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}
-  if(d.type==='hello'){backend=true;$('badge').className='badge live';$('badge').textContent='● BACKEND ONLINE';return;}
-  if(d.type==='meta'){if(d.hash)showHash(d.hash);if(d.combos)setPred(d.combos,d.predT!=null?d.predT:OVERHEAD+d.combos/RATE);return;}
-  if(d.type==='progress'){if(d.rate)odo(d.rate);return;}
+  if(d.type==='hello'){backend=true;$('badge').className='badge live';$('badge').textContent='engine online';return;}
+  if(d.type==='meta'){if(d.hash)showHash(d.hash);if(d.combos){curCombos=d.combos;$('keyspace').textContent=sci(d.combos);}return;}
+  if(d.type==='progress'){if(d.rate){odo(d.rate);curRate=d.rate;}return;}
   if(d.type==='cracked'){recovered(lastWord,d.plain,(d.length||lastWord.length),d.elapsed);return;}
-  if(d.type==='miss'||d.type==='error'){cancelAnimationFrame(raf);$('result').style.color='var(--red)';$('result').textContent=d.msg||'no result';busy=false;return;}
+  if(d.type==='miss'||d.type==='error'){cancelAnimationFrame(raf);stopStream();$('cstat').textContent='no result';
+   $('cracked').style.display='block';$('cracked').className='cracked';$('cracked').textContent=d.msg||'no result';busy=false;return;}
  };
- es.onerror=()=>{if(!backend){try{es.close();}catch(e){}$('badge').className='badge';$('badge').textContent='● DEMO MODE';}};
-}catch(e){$('badge').textContent='● DEMO MODE';}
+ es.onerror=()=>{if(!backend){try{es.close();}catch(e){}$('badge').className='badge demo';$('badge').textContent='demo mode';}};
+}catch(e){$('badge').className='badge demo';$('badge').textContent='demo mode';}
 $('pw').focus();
 </script>
 </body></html>
