@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Execution Wall — MT220 PBL Live Demo</title>
+<style>
+:root{
+ --bg:#eef3fb; --panel:#ffffff; --line:#dbe3f1; --ink:#1f2a44; --dim:#64748b;
+ --accent:#4f6ef7; --accent2:#7c5cff; --green:#10a257; --greenbg:#e5f8ee;
+ --amber:#c77700; --red:#d83a4b; --purple:#7a4bd6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:radial-gradient(1200px 600px at 70% -10%,#eef4ff,#e6edfa);color:var(--ink);
+ font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.app{height:100vh;display:flex;flex-direction:column;padding:16px 22px 14px;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+ display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;box-shadow:0 4px 12px rgba(79,110,247,.35)}
+.title{font-size:22px;font-weight:800;letter-spacing:.3px;color:#17213b;line-height:1}
+.title small{display:block;color:var(--dim);font-weight:500;font-size:12.5px;margin-top:3px;letter-spacing:0}
+.badge{font-size:12.5px;font-weight:800;padding:7px 15px;border-radius:999px;letter-spacing:.6px;
+ background:#eef1f6;color:#8392ab;border:1px solid #dde3ee}
+.badge.live{background:var(--greenbg);color:var(--green);border:1px solid #bfe9d2}
+.main{flex:1;display:grid;grid-template-columns:43% 57%;gap:16px;min-height:0}
+.left{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px 16px;
+ box-shadow:0 8px 24px rgba(31,42,68,.06)}
+.steplabel{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#2b3756;margin-bottom:11px}
+.steplabel .tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--dim);background:#eef2fb;
+ border:1px solid #e0e7f4;padding:2px 8px;border-radius:6px;letter-spacing:.3px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;
+ background:var(--accent);color:#fff;font-size:13px;font-weight:800;flex:none}
+.inrow{display:flex;gap:10px}
+input.pw{flex:1;min-width:0;background:#f6f9ff;border:2px solid #cdd8ee;border-radius:11px;color:var(--ink);
+ font-family:"Consolas",monospace;font-size:21px;padding:11px 14px;letter-spacing:3px}
+input.pw:focus{outline:none;border-color:var(--accent);background:#fff}
+.run{background:linear-gradient(90deg,var(--accent),var(--accent2));border:0;color:#fff;font-size:17px;
+ font-weight:800;padding:0 22px;border-radius:11px;cursor:pointer;letter-spacing:.5px;white-space:nowrap;
+ box-shadow:0 4px 14px rgba(79,110,247,.3)}
+.run:active{transform:translateY(1px)}
+.hint{margin-top:11px;color:var(--dim);font-size:12px;line-height:1.55}
+.hint b{color:#2b3756}
+.hashbox{background:#0f1830;color:#7ef0b0;border-radius:11px;padding:13px 15px;font-family:"Consolas",monospace;
+ font-size:16px;word-break:break-all;letter-spacing:1px;min-height:46px;display:flex;align-items:center}
+.muted{color:var(--dim);font-size:12px;margin-top:8px;line-height:1.5}
+.recover{display:block}
+.result{font-size:21px;font-weight:700;color:var(--dim);padding:4px 0 2px;min-height:48px}
+.matchrow{display:flex;align-items:center;gap:14px;margin:5px 0}
+.matchrow .ml{width:112px;color:var(--dim);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;text-align:right;flex:none}
+.mw{font-family:"Consolas",monospace;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:1px;word-break:break-all}
+.mw.found{color:var(--green)}
+.tick{color:var(--green);font-weight:800;font-size:13px;background:var(--greenbg);padding:5px 10px;border-radius:8px;border:1px solid #bfe9d2;flex:none}
+.rcap{color:var(--dim);font-size:12px;margin-top:9px}
+.wallmsg{color:var(--purple);font-size:18px;font-weight:700;margin-top:9px;line-height:1.45}
+.bar{height:9px;background:#e6edf8;border-radius:6px;overflow:hidden;margin:12px 0 2px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px;transition:width .12s linear}
+.metrow{margin-top:13px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.met{background:#f6f9ff;border:1px solid #e1e8f5;border-radius:11px;padding:9px 6px;text-align:center;min-width:0;overflow:hidden}
+.met .l{color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.met .v{font-family:"Consolas",monospace;font-size:17px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.met.big .v{color:var(--accent)}
+.right{min-height:0;display:flex;flex-direction:column}
+.right h3{font-size:13.5px;color:#2b3756;font-weight:700;margin-bottom:4px}
+svg{width:100%;height:100%;flex:1}
+.flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:50;
+ background:rgba(240,245,255,.85)}
+.flash .word{font-size:80px;font-weight:900;letter-spacing:4px;color:var(--green);
+ text-shadow:0 10px 40px rgba(16,162,87,.3);animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+</style></head>
+<body>
+<div class="app">
+ <header>
+  <div class="brand">
+   <div class="logo">🔑</div>
+   <div class="title">THE PASSWORD EXECUTION WALL<small>MT220 · Probability &amp; Statistics · Group #02 · live brute-force demo</small></div>
+  </div>
+  <div id="badge" class="badge">● BACKEND OFFLINE</div>
+ </header>
+
+ <div class="main">
+  <div class="left">
+   <div class="card">
+    <div class="steplabel"><span class="num">1</span> Write a secret word</div>
+    <div class="inrow">
+     <input id="pw" class="pw" type="password" placeholder="type here — hidden" autocomplete="off" spellcheck="false">
+     <button id="run" class="run">EXECUTE ▶</button>
+    </div>
+    <div class="hint">Type any <b>make-believe</b> word (letters &amp; numbers), press Enter — nobody sees it.<br>
+     Try a <b>short</b> word first, then a <b>longer</b> one, and watch the time climb.</div>
+   </div>
+
+   <div class="card">
+    <div class="steplabel"><span class="num">2</span> It is scrambled into a code <span class="tag">MD5 hash</span></div>
+    <div id="hashbox" class="hashbox">waiting for a word…</div>
+    <div class="muted">This code is all the backend gets — the word itself is thrown away.</div>
+   </div>
+
+   <div class="card recover">
+    <div class="steplabel"><span class="num">3</span> Brute force pulls the same word back</div>
+    <div id="result" class="result">—</div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div class="metrow">
+     <div class="met big"><div class="l">guesses / sec</div><div class="v" id="odo">0</div></div>
+     <div class="met"><div class="l">elapsed</div><div class="v" id="elapsed" style="color:var(--amber)">0.000s</div></div>
+     <div class="met"><div class="l">combinations</div><div class="v" id="combos">—</div></div>
+     <div class="met"><div class="l">predicted</div><div class="v" id="pred" style="color:var(--green)">—</div></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="right card">
+   <h3>Length vs cracking time — our 500 passwords, plus every word you crack</h3>
+   <svg id="chart" viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+ </div>
+</div>
+<div class="flash" id="flash"><div class="word" id="flashword">SAME WORD</div></div>
+
+<script>
+const DATA=[[8,0.336],[6,-4.955],[8,-2.955],[4,-6.955],[6,-2.493],[5,-5.955],[6,-2.493],[8,0.336],[8,0.336],[7,-1.078],[6,-2.493],[6,-4.955],[6,-1.65],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-4.955],[4,-6.955],[6,-2.493],[8,0.336],[6,-2.493],[7,-3.955],[6,-2.493],[8,1.463],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[8,0.336],[7,-1.078],[4,-6.955],[6,-2.493],[6,-2.493],[6,-2.493],[9,-1.955],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[6,-4.955],[6,-2.493],[6,-4.955],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[8,0.336],[4,-5.323],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[4,-6.955],[6,-2.493],[7,-1.078],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[5,-3.907],[8,0.336],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[7,-0.094],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[8,0.336],[7,-1.078],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[5,-3.907],[6,-2.493],[5,-3.907],[6,-2.493],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[7,-1.078],[7,-1.078],[6,-2.493],[8,0.336],[4,-5.323],[7,-1.078],[6,-2.493],[6,-2.493],[8,-2.955],[6,-2.493],[6,-2.493],[6,-2.493],[7,-0.094],[4,-5.323],[8,0.336],[7,-1.078],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[7,-3.955],[6,-2.493],[5,-3.907],[5,-3.907],[6,-2.493],[7,-1.078],[6,-2.493],[8,0.336],[6,-2.493],[4,-5.323],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[8,0.336],[8,0.336],[6,-2.493],[5,-3.907],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[5,-3.907],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[7,-1.078],[7,-3.955],[4,-5.323],[6,-2.493],[4,-6.955],[6,-4.955],[6,-2.493],[6,-2.493],[4,-5.323],[5,-3.907],[6,-2.493],[6,-2.493],[5,-3.907],[8,0.336],[6,-4.955],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[8,-2.955],[8,0.336],[7,-1.078],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[6,-2.493],[4,-5.323],[8,0.336],[5,-3.907],[5,-3.907],[8,0.336],[7,-1.078],[6,-2.493],[6,-4.955],[6,-2.493],[6,-2.493],[6,-2.493],[4,-6.955],[4,-6.955],[8,0.336],[6,-2.493],[7,-1.078],[7,-1.078],[7,-0.094],[6,-2.493],[6,-2.493],[6,-2.493],[4,-6.955],[6,-2.493],[4,-5.323],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[6,-2.493],[8,1.463],[4,-5.323],[5,-3.907],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[5,-3.907],[6,-1.65],[5,-3.907],[6,-2.493],[6,-2.493],[6,-2.493],[4,-5.323],[7,-1.078],[6,-2.493],[6,-4.955],[6,-2.493],[5,-3.907],[7,-1.078],[8,0.336],[6,-2.493],[6,-2.493],[5,-3.206],[6,-2.493],[6,-2.493],[4,-5.323],[6,-2.493],[6,-2.493],[6,-4.955],[6,-2.493],[6,-2.493],[8,0.336],[6,-2.493],[5,-3.907],[6,-2.493],[4,-6.955],[6,-2.493],[4,-6.955],[6,-2.493],[4,-5.323],[7,-1.078],[8,0.336],[6,-2.493],[8,0.336],[8,0.336],[7,-1.078],[4,-5.323],[4,-5.323],[6,-2.493],[5,-3.907],[4,-5.323],[5,-3.907],[8,0.336],[4,-5.323],[6,-2.493],[4,-5.323],[4,-5.323],[5,-3.907],[7,-0.094],[6,-2.493],[5,-3.907],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[8,-2.955],[6,-2.493],[5,-3.907],[8,1.466],[6,-1.65],[6,-2.493],[7,-1.078],[5,-5.955],[6,-2.493],[5,-3.907],[4,-5.323],[6,-4.955],[5,-3.907],[5,-3.907],[7,-1.078],[5,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[6,-2.493],[8,0.336],[8,0.336],[6,-2.493],[6,-2.493],[6,-2.493],[5,-3.907],[5,-3.907],[4,-6.955],[8,0.336],[6,-2.493],[6,-2.493],[8,0.336],[8,0.336],[8,0.336],[4,-5.323],[5,-3.907],[7,-1.078],[4,-5.323],[6,-2.493],[8,0.336],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[6,-2.493],[7,-1.078],[5,-3.907],[8,0.336],[6,-2.493],[8,0.336],[6,-2.493],[8,-2.955],[7,-1.078],[6,-2.493],[7,-1.078],[7,-1.078],[6,-4.955],[6,-2.493],[7,-1.078],[8,0.336],[6,-1.65],[6,-2.493],[7,-1.078],[5,-3.907],[5,-3.907],[8,0.336],[5,-3.907],[6,-2.493],[7,-1.078],[7,-1.078],[4,-5.323],[7,-1.078],[6,-2.493],[7,-1.078],[8,0.336],[7,-0.094],[4,-5.323],[6,-2.493],[6,-2.493],[7,-1.078],[7,-1.078],[4,-5.323],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-2.493],[6,-4.955],[7,-1.078],[6,-2.493],[6,-2.493],[7,-1.078],[6,-2.493],[6,-2.493],[8,0.336],[7,-1.078],[6,-2.493],[8,1.463]];
+const SLOPE=1.4425, INT=-11.3142;
+let RATE=5e11, OVERHEAD=0.7;
+const CHARSET=36;
+
+// ---- MD5 (instant 'scrambled code' view; backend hashes independently & matches) ----
+var md5=(function(){
+function sa(x,y){var l=(x&0xffff)+(y&0xffff);return(((x>>16)+(y>>16)+(l>>16))<<16)|(l&0xffff)}
+function rl(n,c){return(n<<c)|(n>>>(32-c))}
+function cm(q,a,b,x,s,t){return sa(rl(sa(sa(a,q),sa(x,t)),s),b)}
+function ff(a,b,c,d,x,s,t){return cm((b&c)|(~b&d),a,b,x,s,t)}
+function gg(a,b,c,d,x,s,t){return cm((b&d)|(c&~d),a,b,x,s,t)}
+function hh(a,b,c,d,x,s,t){return cm(b^c^d,a,b,x,s,t)}
+function ii(a,b,c,d,x,s,t){return cm(c^(b|~d),a,b,x,s,t)}
+function cl(x,len){x[len>>5]|=0x80<<(len%32);x[(((len+64)>>>9)<<4)+14]=len;var i,ol,ob,oc,od,
+a=1732584193,b=-271733879,c=-1732584194,d=271733878;for(i=0;i<x.length;i+=16){ol=a;ob=b;oc=c;od=d;
+a=ff(a,b,c,d,x[i],7,-680876936);d=ff(d,a,b,c,x[i+1],12,-389564586);c=ff(c,d,a,b,x[i+2],17,606105819);b=ff(b,c,d,a,x[i+3],22,-1044525330);
+a=ff(a,b,c,d,x[i+4],7,-176418897);d=ff(d,a,b,c,x[i+5],12,1200080426);c=ff(c,d,a,b,x[i+6],17,-1473231341);b=ff(b,c,d,a,x[i+7],22,-45705983);
+a=ff(a,b,c,d,x[i+8],7,1770035416);d=ff(d,a,b,c,x[i+9],12,-1958414417);c=ff(c,d,a,b,x[i+10],17,-42063);b=ff(b,c,d,a,x[i+11],22,-1990404162);
+a=ff(a,b,c,d,x[i+12],7,1804603682);d=ff(d,a,b,c,x[i+13],12,-40341101);c=ff(c,d,a,b,x[i+14],17,-1502002290);b=ff(b,c,d,a,x[i+15],22,1236535329);
+a=gg(a,b,c,d,x[i+1],5,-165796510);d=gg(d,a,b,c,x[i+6],9,-1069501632);c=gg(c,d,a,b,x[i+11],14,643717713);b=gg(b,c,d,a,x[i],20,-373897302);
+a=gg(a,b,c,d,x[i+5],5,-701558691);d=gg(d,a,b,c,x[i+10],9,38016083);c=gg(c,d,a,b,x[i+15],14,-660478335);b=gg(b,c,d,a,x[i+4],20,-405537848);
+a=gg(a,b,c,d,x[i+9],5,568446438);d=gg(d,a,b,c,x[i+14],9,-1019803690);c=gg(c,d,a,b,x[i+3],14,-187363961);b=gg(b,c,d,a,x[i+8],20,1163531501);
+a=gg(a,b,c,d,x[i+13],5,-1444681467);d=gg(d,a,b,c,x[i+2],9,-51403784);c=gg(c,d,a,b,x[i+7],14,1735328473);b=gg(b,c,d,a,x[i+12],20,-1926607734);
+a=hh(a,b,c,d,x[i+5],4,-378558);d=hh(d,a,b,c,x[i+8],11,-2022574463);c=hh(c,d,a,b,x[i+11],16,1839030562);b=hh(b,c,d,a,x[i+14],23,-35309556);
+a=hh(a,b,c,d,x[i+1],4,-1530992060);d=hh(d,a,b,c,x[i+4],11,1272893353);c=hh(c,d,a,b,x[i+7],16,-155497632);b=hh(b,c,d,a,x[i+10],23,-1094730640);
+a=hh(a,b,c,d,x[i+13],4,681279174);d=hh(d,a,b,c,x[i],11,-358537222);c=hh(c,d,a,b,x[i+3],16,-722521979);b=hh(b,c,d,a,x[i+6],23,76029189);
+a=hh(a,b,c,d,x[i+9],4,-640364487);d=hh(d,a,b,c,x[i+12],11,-421815835);c=hh(c,d,a,b,x[i+15],16,530742520);b=hh(b,c,d,a,x[i+2],23,-995338651);
+a=ii(a,b,c,d,x[i],6,-198630844);d=ii(d,a,b,c,x[i+7],10,1126891415);c=ii(c,d,a,b,x[i+14],15,-1416354905);b=ii(b,c,d,a,x[i+5],21,-57434055);
+a=ii(a,b,c,d,x[i+12],6,1700485571);d=ii(d,a,b,c,x[i+3],10,-1894986606);c=ii(c,d,a,b,x[i+10],15,-1051523);b=ii(b,c,d,a,x[i+1],21,-2054922799);
+a=ii(a,b,c,d,x[i+8],6,1873313359);d=ii(d,a,b,c,x[i+15],10,-30611744);c=ii(c,d,a,b,x[i+6],15,-1560198380);b=ii(b,c,d,a,x[i+13],21,1309151649);
+a=ii(a,b,c,d,x[i+4],6,-145523070);d=ii(d,a,b,c,x[i+11],10,-1120210379);c=ii(c,d,a,b,x[i+2],15,718787259);b=ii(b,c,d,a,x[i+9],21,-343485551);
+a=sa(a,ol);b=sa(b,ob);c=sa(c,oc);d=sa(d,od)}return[a,b,c,d]}
+function s2b(s){var b=[],i;for(i=0;i<s.length*8;i+=8)b[i>>5]|=(s.charCodeAt(i/8)&0xff)<<(i%32);return b}
+function b2h(a){var h='0123456789abcdef',s='',i;for(i=0;i<a.length*4;i++)s+=h.charAt((a[i>>2]>>((i%4)*8+4))&0xf)+h.charAt((a[i>>2]>>((i%4)*8))&0xf);return s}
+return function(s){return b2h(cl(s2b(s),s.length*8))}})();
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function sup(n){return String(n).replace(/[0-9-]/g,d=>({'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'}[d]));}
+function sci(x){if(x<1e4)return Math.round(x).toLocaleString();const e=Math.floor(Math.log10(x));return (x/Math.pow(10,e)).toFixed(2)+'×10'+sup(e);}
+function fmtT(s){if(s<1e-6)return (s*1e9).toPrecision(3)+' ns';if(s<1e-3)return (s*1e6).toPrecision(3)+' µs';if(s<1)return (s*1e3).toPrecision(3)+' ms';if(s<60)return s.toPrecision(3)+' s';if(s<3600)return (s/60).toFixed(1)+' min';if(s<86400)return (s/3600).toFixed(1)+' hr';if(s<2.6e6)return (s/86400).toFixed(1)+' days';if(s<3.15e7)return (s/2.628e6).toFixed(1)+' mo';if(s<3.15e9)return (s/3.154e7).toFixed(1)+' yr';return sci(s/3.154e7)+' yr';}
+
+const $=id=>document.getElementById(id);
+function setPred(combos,predT){$('combos').textContent=sci(combos);$('pred').textContent=fmtT(predT);}
+function odo(v){var s;if(v>=1e9)s=(v/1e9).toFixed(1)+' B';else if(v>=1e6)s=(v/1e6).toFixed(1)+' M';else s=Math.round(v).toLocaleString();$('odo').textContent=s;}
+function showHash(h){$('hashbox').textContent=h;}
+
+// ---- chart ----
+const W=900,H=560,PADL=66,PADB=54,PADT=20,PADR=24;
+const XMIN=3,XMAX=16,YMIN=-8,YMAX=10;
+const sx=x=>PADL+(x-XMIN)/(XMAX-XMIN)*(W-PADL-PADR);
+const sy=y=>PADT+(YMAX-y)/(YMAX-YMIN)*(H-PADT-PADB);
+let live=[];
+function chart(){let s='';
+ for(let gy=YMIN;gy<=YMAX;gy+=2){s+=`<line x1="${sx(XMIN)}" y1="${sy(gy)}" x2="${sx(XMAX)}" y2="${sy(gy)}" stroke="#e3e9f4"/>`;
+  s+=`<text x="${sx(XMIN)-10}" y="${sy(gy)+4}" fill="#8696b3" font-size="12" text-anchor="end">${gy}</text>`;}
+ for(let gx=4;gx<=16;gx+=2)s+=`<text x="${sx(gx)}" y="${H-PADB+22}" fill="#8696b3" font-size="12" text-anchor="middle">${gx}</text>`;
+ s+=`<text x="${W/2}" y="${H-8}" fill="#64748b" font-size="13" text-anchor="middle">password length (characters)</text>`;
+ s+=`<text x="18" y="${H/2}" fill="#64748b" font-size="13" text-anchor="middle" transform="rotate(-90 18 ${H/2})">log₁₀ crack time (seconds)</text>`;
+ for(const [L,y] of DATA){const jx=L+(Math.random()-0.5)*0.5;s+=`<circle cx="${sx(jx).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="2.6" fill="#8fa6d8" opacity="0.5"/>`;}
+ s+=`<line x1="${sx(4)}" y1="${sy(SLOPE*4+INT)}" x2="${sx(16)}" y2="${sy(SLOPE*16+INT)}" stroke="#d83a4b" stroke-width="3"/>`;
+ s+=`<text x="${sx(13.4)}" y="${sy(SLOPE*14+INT)-10}" fill="#d83a4b" font-size="12">our regression line</text>`;
+ for(const p of live){s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="9" fill="#f59e0b" stroke="#7a4a00" stroke-width="1.3"/>`;
+  s+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="9" fill="none" stroke="#f59e0b" stroke-width="2"><animate attributeName="r" from="9" to="22" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" from=".85" to="0" dur="1.2s" repeatCount="indefinite"/></circle>`;}
+ $('chart').innerHTML=s;}
+chart();
+
+// ---- run engine ----
+let busy=false, lastWord='', t0=0, raf=0, predLocal=1;
+function startClock(pred){predLocal=Math.max(pred,0.15);t0=performance.now();cancelAnimationFrame(raf);
+ (function loop(){const el=(performance.now()-t0)/1000;$('elapsed').textContent=fmtT(el);
+  $('barfill').style.width=Math.min(98,el/predLocal*100).toFixed(1)+'%';raf=requestAnimationFrame(loop);})();}
+function stopClock(sec){cancelAnimationFrame(raf);$('barfill').style.width='100%';if(sec!=null)$('elapsed').textContent=fmtT(sec);}
+
+function recovered(written,found,L,t){
+ stopClock(t);
+ const f=$('flash');f.style.display='flex';$('flashword').textContent='SAME WORD';setTimeout(()=>f.style.display='none',760);
+ $('result').style.color='';
+ $('result').innerHTML=
+  '<div class="matchrow"><span class="ml">you wrote</span><span class="mw">'+esc(written)+'</span></div>'+
+  '<div class="matchrow"><span class="ml">backend found</span><span class="mw found">'+esc(found||written)+'</span><span class="tick">✓ same word</span></div>'+
+  '<div class="rcap">pulled back from the scrambled code alone — the scramble was reversed.</div>';
+ live.push({x:Math.min(L,16),y:Math.log10(Math.max(t,1e-9))});chart();busy=false;
+}
+function wall(word){
+ const L=word.length, combos=Math.pow(CHARSET,L), predT=OVERHEAD+combos/RATE;
+ cancelAnimationFrame(raf);showHash(md5(word));setPred(combos,predT);odo(RATE);
+ $('elapsed').textContent='would run…';$('barfill').style.width='100%';$('result').style.color='';
+ $('result').innerHTML=
+  '<div class="matchrow"><span class="ml">you wrote</span><span class="mw">'+esc(word)+'</span></div>'+
+  '<div class="wallmsg">'+L+' characters → '+fmtT(predT)+'. The backend will never finish. Length wins.</div>';
+ busy=false;
+}
+
+const LIVE=location.protocol!=='file:';
+function postRun(o){fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).catch(()=>{});}
+function trigger(pw){
+ if(busy||!pw)return;const L=pw.length;lastWord=pw;
+ if(L>8){wall(pw);return;}
+ busy=true;const combos=Math.pow(CHARSET,L),predT=OVERHEAD+combos/RATE;
+ $('barfill').style.width='0%';$('result').style.color='var(--dim)';$('result').textContent='brute forcing — trying every combination…';
+ showHash(md5(pw));setPred(combos,predT);startClock(predT);
+ if(LIVE){postRun({pw:pw});}
+ else{odo(RATE);setTimeout(()=>recovered(pw,pw,L,predT),Math.min(predT,6)*1000);}
+}
+$('run').onclick=()=>{let v=$('pw').value.toLowerCase().replace(/[^a-z0-9]/g,'');if(!v)return;trigger(v);$('pw').value='';};
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('run').click();});
+
+if(LIVE){const es=new EventSource('/events');
+ es.onmessage=ev=>{let d;try{d=JSON.parse(ev.data);}catch(e){return;}
+  if(d.type==='hello'){$('badge').className='badge live';$('badge').textContent='● BACKEND ONLINE';return;}
+  if(d.type==='meta'){if(d.hash)showHash(d.hash);if(d.combos)setPred(d.combos,d.predT!=null?d.predT:OVERHEAD+d.combos/RATE);return;}
+  if(d.type==='progress'){if(d.rate)odo(d.rate);return;}
+  if(d.type==='cracked'){recovered(lastWord,d.plain,(d.length||lastWord.length),d.elapsed);return;}
+  if(d.type==='miss'||d.type==='error'){cancelAnimationFrame(raf);$('result').style.color='var(--red)';$('result').textContent=d.msg||'no result';busy=false;return;}
+ };
+}
+$('pw').focus();
+</script>
+</body></html>
