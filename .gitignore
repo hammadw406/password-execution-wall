@@ -1,0 +1,19 @@
+# Local, machine-specific config — holds your private SSH / Tailscale target.
+# Copy demo/config.example.json to demo/config.json and set your own host.
+demo/config.json
+
+# Separate DSA / HeatTree PBL (different coursework) — not part of this repo.
+heattree-cpp/
+heattree-demo/
+heattree-report/
+dsa-pbl-demo/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# Python
+__pycache__/
+*.pyc
