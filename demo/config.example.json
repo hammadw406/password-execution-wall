@@ -1,0 +1,11 @@
+{
+  "host": "127.0.0.1",
+  "port": 8777,
+  "mode": "ssh",
+  "target": "user@your-tailscale-host",
+  "remote_script": "~/crack_remote.sh",
+  "hashmode": 0,
+  "maxlen": 8,
+  "rate": 5e11,
+  "overhead": 0.7
+}
